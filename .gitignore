@@ -1,0 +1,18 @@
+# sbt / Scala
+target/
+.bsp/
+.metals/
+.bloop/
+metals.sbt
+
+# IDEs
+.idea/
+.vscode/
+
+# Python (uv)
+.venv/
+__pycache__/
+
+# Downloaded data: never commit the parquet files
+data/**/*.parquet
+data/**/*.part
