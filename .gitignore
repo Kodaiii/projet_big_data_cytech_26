@@ -16,3 +16,6 @@ __pycache__/
 # Downloaded data: never commit the parquet files
 data/**/*.parquet
 data/**/*.part
+
+# Variables locales (ports, identifiants) : jamais versionnées
+.env
