@@ -1,1 +1,2 @@
-Si utilisation de python, projet sous UV obligatoire
+Prédiction du prix de la course (prix brut)
+Gradient boosting avec une baseline régression linéaire.
