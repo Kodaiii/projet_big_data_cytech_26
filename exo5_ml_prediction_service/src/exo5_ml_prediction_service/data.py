@@ -16,6 +16,7 @@ def load_trips(month: str) -> pd.DataFrame:
     )
     return dataframe
 
+
 if __name__ == "__main__":
-    df = load_trips("2021-01")
+    df = load_trips("2026-01")
     print(df.head())
