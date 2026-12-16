@@ -1,0 +1,12 @@
+[project]
+name = "exo4-dashboard"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=3.1.2",
+    "plotly>=7.2.0",
+    "psycopg[binary]>=3.3.10",
+    "streamlit>=1.68.0",
+]
