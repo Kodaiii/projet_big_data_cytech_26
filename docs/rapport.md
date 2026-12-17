@@ -49,7 +49,23 @@ Avec ces règles, 3 670 075 courses de janvier 2026 entrent dans la table et 54 
 
 ## Exercice 4 : tableau de bord
 
-À compléter.
+Nous avons choisi un tableau de bord Streamlit (`exo4_dashboard/`, projet uv). Il se connecte directement à la base PostgreSQL de l'exercice 3 avec `psycopg` et dessine les graphiques avec Plotly. La capture ci-dessous porte sur janvier 2026. Pour les tests, ce mois a été chargé dans `fact_trip` avant que la branche 2 de l'exercice 2 soit terminée. Le tableau de bord lit la base et marchera tel quel avec les données de Spark.
+
+![Tableau de bord, janvier 2026](images/dashboard.png)
+
+Le code est découpé en quatre fichiers : `database.py` pour les requêtes SQL, `charts.py` pour les graphiques, `style.py` pour les couleurs et les libellés en français, `app.py` pour la page. Les filtres de la barre latérale (mois, dates, jours, heures, arrondissement de départ, moyen de paiement) relancent toutes les requêtes. Les valeurs sont passées en paramètres SQL et les résultats gardés en cache par `st.cache_data`.
+
+Les graphiques servent aussi de filtres : un clic sur une barre de la vue par jour garde ce jour, un clic sur une case de la semaine type garde cette heure, un clic sur une barre de prix garde l'arrondissement. Le survol donne le chiffre exact, et pour la semaine type l'écart à la moyenne. Sur un écran étroit, les blocs passent l'un sous l'autre et la semaine type défile à l'horizontale.
+
+Les vues reposent sur les jointures du flocon :
+
+- l'heure et le jour viennent de `pickup_hour` et de `dim_date`. En semaine, le pic tombe à 18 h avec 8 896 courses par jour en moyenne. À minuit, le week-end compte 6 324 courses par jour, contre 2 425 en semaine ;
+- la semaine type croise le jour de `dim_date` et l'heure de prise en charge. On peut y lire le nombre de courses, le prix moyen ou la vitesse moyenne. Le créneau le plus chargé est le mercredi à 18 h, avec environ 9 600 courses par jour ; le plus lent est le mercredi à 11 h, à 14,7 km/h en moyenne ;
+- les moyens de paiement viennent de `dim_payment_type`. Les courses Flex Fare pèsent 29,6 % du mois, ce qui justifie les colonnes nullables de la table de faits ;
+- le prix moyen par lieu de départ remonte de `dim_zone` vers `dim_borough` et `dim_service_zone`. Les départs des aéroports JFK et LaGuardia font 68 % des courses parties du Queens, et coûtent 79,07 $ et 69,32 $ en moyenne, contre 25,66 $ dans la Yellow Zone de Manhattan ;
+- la destination selon l'arrondissement de départ utilise `dim_zone` deux fois. Parmi les courses parties de Manhattan, 93 % y finissent, contre 51 % pour celles parties de Brooklyn.
+
+Le tableau de bord compte 3 670 069 courses et non 3 670 075 : les 6 courses du fichier prises en charge le 31 décembre 2025 ou le 1er février 2026 sortent du filtre sur le mois.
 
 ## Exercice 5 : modèle de machine learning
 

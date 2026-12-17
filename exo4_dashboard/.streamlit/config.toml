@@ -1,0 +1,18 @@
+# Thème du tableau de bord
+[theme]
+base = "light"
+primaryColor = "#2a3f66"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef2f8"
+textColor = "#242d40"
+font = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+baseRadius = "large"
+showWidgetBorder = false
+showSidebarBorder = false
+chartCategoricalColors = ["#2a3f66", "#3bbac9", "#4b71b6", "#a6bde3", "#495366"]
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
