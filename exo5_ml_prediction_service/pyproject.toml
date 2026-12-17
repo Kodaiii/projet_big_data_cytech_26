@@ -1,0 +1,29 @@
+[project]
+name = "exo5-ml-prediction-service"
+version = "0.1.0"
+description = "Machine learning to predict the price of a Yellow Taxi trip in NYC."
+readme = "README.md"
+authors = [
+    { name = "Adam AMRI", email = "adamamripn@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "s3fs>=2026.9.0",
+    "scikit-learn>=1.10.0",
+]
+
+[project.scripts]
+exo5-ml-prediction-service = "exo5_ml_prediction_service:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "flake8>=7.5.0",
+    "pyment>=0.3.3",
+    "pytest>=9.2.0",
+]
