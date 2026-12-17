@@ -6,6 +6,18 @@ data_path = "s3://data/nyc_raw/yellow_tripdata_"
 
 
 def load_trips(month: str) -> pd.DataFrame:
+    """Charge les courses d'un mois depuis RustFS.
+
+    Parameters
+    ----------
+    month : str
+        Mois au format AAAA-MM.
+
+    Returns
+    -------
+    pd.DataFrame
+        Les courses brutes du mois.
+    """
     storage_options = {
         "endpoint_url": os.environ.get("S3_ENDPOINT", "http://localhost:9000"),
         "key": os.environ.get("S3_ACCESS_KEY", "rustfsadmin"),

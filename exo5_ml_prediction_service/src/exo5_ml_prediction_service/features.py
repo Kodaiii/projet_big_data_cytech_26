@@ -9,24 +9,77 @@ MAX_ZONES = 254  # 255 catégories max (HistGradientBoosting), avec "other"
 
 
 def clean_training(df: pd.DataFrame) -> pd.DataFrame:
+    """Retire les courses dont le prix est aberrant (entraînement seulement).
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Courses avec la colonne fare_amount.
+
+    Returns
+    -------
+    pd.DataFrame
+        Courses avec 0 < fare_amount <= MAX_FARE.
+    """
     df = df[(df["fare_amount"] > 0) & (df["fare_amount"] <= MAX_FARE)]
     return df
 
 
 def validate_inputs(df: pd.DataFrame) -> pd.DataFrame:
+    """Garde les courses réalistes (entraînement et inférence).
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Courses brutes.
+
+    Returns
+    -------
+    pd.DataFrame
+        Courses avec une distance valide, un RatecodeID connu
+        et un passenger_count renseigné.
+    """
     df = df[(df["trip_distance"] > 0) & (df["trip_distance"] <= MAX_DISTANCE)]
     df = df[~df["RatecodeID"].isin([5, 99])]
     df = df[df["passenger_count"].notna()]
     return df
 
 
-# Calculé sur les données d'entraînement, puis sauvegardé avec le modèle
 def frequent_zones(df: pd.DataFrame) -> list[str]:
+    """Liste les zones les plus fréquentes, départ et arrivée confondus.
+
+    Calculé sur les données d'entraînement, puis sauvegardé avec le modèle.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Courses d'entraînement.
+
+    Returns
+    -------
+    list[str]
+        Les MAX_ZONES zones les plus fréquentes.
+    """
     counts = pd.concat([df["PULocationID"], df["DOLocationID"]]).value_counts()
     return counts.index[:MAX_ZONES].astype(str).tolist()
 
 
 def build_features(df: pd.DataFrame, zones: list[str]) -> pd.DataFrame:
+    """Construit les colonnes lues par le modèle.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Courses validées par validate_inputs.
+    zones : list[str]
+        Zones gardées, les autres deviennent "other".
+
+    Returns
+    -------
+    pd.DataFrame
+        Distance, passagers, RatecodeID, heure, jour de la semaine,
+        zone de départ et zone d'arrivée.
+    """
     pickup = df["tpep_pickup_datetime"]
     # Catégories fixes : mêmes codes à l'entraînement et à l'inférence
     zone_type = pd.CategoricalDtype(zones + ["other"])

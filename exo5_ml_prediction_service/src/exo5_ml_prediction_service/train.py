@@ -22,6 +22,7 @@ BASELINE_COLUMNS = ["trip_distance", "passenger_count", "hour", "weekday"]
 
 
 def main() -> None:
+    """Entraîne la baseline et le modèle, puis sauvegarde le modèle."""
     train = load_trips(TRAIN_MONTH)
     train = clean_training(train)
     train = validate_inputs(train)
