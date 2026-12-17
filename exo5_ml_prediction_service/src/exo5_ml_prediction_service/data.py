@@ -19,4 +19,7 @@ def load_trips(month: str) -> pd.DataFrame:
 
 if __name__ == "__main__":
     df = load_trips("2026-01")
-    print(df.head())
+    print(df[["fare_amount", "trip_distance", "passenger_count"]].describe())
+    print(df[["fare_amount", "trip_distance"]].quantile(0.999))
+    print(df["RatecodeID"].value_counts())
+    print(df["tpep_pickup_datetime"][0])
