@@ -112,6 +112,7 @@ object Main {
       .config("spark.hadoop.fs.s3a.attempts.maximum", "1")
       .config("spark.hadoop.fs.s3a.connection.establish.timeout", "6000")
       .config("spark.hadoop.fs.s3a.connection.timeout", "5000")
+      .config("spark.hadoop.fs.s3a.fast.upload.buffer", "bytebuffer")
       .getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     spark
