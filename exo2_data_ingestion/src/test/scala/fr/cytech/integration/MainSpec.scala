@@ -121,6 +121,15 @@ class MainSpec extends AnyFunSuite with BeforeAndAfterAll {
     assert(validCount("tpep_pickup_datetime" -> null) == 0)
   }
 
+  test("RatecodeID 99 (inconnu) est accepté") {
+    assert(validCount("RatecodeID" -> 99L) == 1)
+  }
+
+  test("seules les courses invalides sont retirées d'un lot mélangé") {
+    val batch = trips(Map(), Map("RatecodeID" -> 99L), Map("VendorID" -> 9))
+    assert(Main.validate(batch).count() == 2)
+  }
+
   test("toFactTrip donne les colonnes de fact_trip, sans celles calculées par PostgreSQL") {
     val fact = Main.toFactTrip(trips(Map()), "2026-01")
     assert(!fact.columns.contains("trip_id"))
