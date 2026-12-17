@@ -1,32 +1,15 @@
-Le code minimal pour faire fonctionner un code avec RustFS :
-```scala
-import org.apache.spark.sql.{SparkSession, DataFrame}
+Projet Big Data CY Tech sur les courses des taxis jaunes de New York.
 
-object SparkApp extends App {
-  val spark = SparkSession.builder()
-    .appName("SparkApp")
-    .master("local")
-    .config("fs.s3a.access.key", "rustfsadmin")
-    .config("fs.s3a.secret.key", "rustfsadmin")
-    .config("fs.s3a.endpoint", "http://localhost:9000/") // A changer lors du déploiement
-    .config("fs.s3a.path.style.access", "true")
-    .config("fs.s3a.connection.ssl.enable", "false")
-    .config("fs.s3a.attempts.maximum", "1")
-    .config("fs.s3a.connection.establish.timeout", "6000")
-    .config("fs.s3a.connection.timeout", "5000")
-    .getOrCreate()
-  spark.sparkContext.setLogLevel("WARN")
+Les fichiers mensuels de la TLC sont déposés dans un data lake RustFS, validés par un job Spark puis chargés dans un data warehouse PostgreSQL en flocon. Un tableau de bord Streamlit lit le data warehouse et un modèle de gradient boosting prédit le prix d'une course.
 
-}
+Il faut Docker, Java 17, sbt et uv. Depuis la racine du dépôt
+
+```bash
+docker compose up -d
+cd exo1_data_retrieval && sbt "run direct 2026-01 2026-02"
+cd ../exo2_data_ingestion && sbt "run 2026-01 2026-02"
+cd ../exo5_ml_prediction_service && uv run python -m exo5_ml_prediction_service.train
+cd ../exo4_dashboard && uv run streamlit run app.py
 ```
 
-En cas de développement de composants en langage Python pour l'exercice 4 et ex exercice 5, l'utilisation de UV est obligatoire.
-
-Si vous faites un notebook exploratoire de données, je vous demande de le faire via Marimo et non via Jupyter.
-
-## Modalités de rendu
-
-1. Pull Request vers la branch `main`
-2. Dépot du rapport et du code source zippé dans Teams (ouverture prochaine des accès)
-
-Date limite de rendu : Lundi 21 Décembre 2026 à 6h00m00s
+Les tables de l'exercice 3 sont créées par PostgreSQL au premier démarrage. Chaque dossier a son propre README avec le détail et le rapport est dans docs/rapport.md.
