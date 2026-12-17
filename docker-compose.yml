@@ -19,6 +19,24 @@ services:
     networks:
         - spark-net
 
+  # Data warehouse. Au premier lancement, les scripts de l'exercice 3 créent les tables.
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    hostname: postgres
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"  # POSTGRES_PORT dans .env si 5432 est déjà pris
+    environment:
+      - POSTGRES_DB=nyc_taxi_dw
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./exo3_sql_olap/creation.sql:/docker-entrypoint-initdb.d/01_creation.sql:ro
+      - ./exo3_sql_olap/insertion.sql:/docker-entrypoint-initdb.d/02_insertion.sql:ro
+    networks:
+      - spark-net
+
   spark-master:
     image: apache/spark:4.2.0
     container_name: spark-master
@@ -73,3 +91,4 @@ networks:
 
 volumes:
   rustfs-data:
+  postgres-data:
