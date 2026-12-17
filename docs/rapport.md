@@ -1,10 +1,26 @@
 # Mini-rapport : Data Engineering pour l'IA, taxis jaunes de New York
 
-Données : fichier TLC des courses de taxis jaunes de janvier 2026, 3 724 889 courses.
+Données : fichiers TLC des courses de taxis jaunes de janvier 2026 (3 724 889 courses) et février 2026 (3 399 866 courses).
 
 ## Exercice 1 : collecte des données
 
-À compléter.
+Le programme Scala (`exo1_data_retrieval/`) récupère les fichiers parquet mensuels des taxis jaunes publiés par la TLC et les dépose dans le data lake RustFS. Les trois étapes du sujet sont trois modes du même programme :
+
+| Étape du sujet | Commande | Résultat |
+|---|---|---|
+| 1. Télécharger dans `data/raw` | `sbt "run local 2026-01"` | `data/raw/yellow_tripdata_2026-01.parquet` |
+| 2. Envoyer le fichier local dans RustFS | `sbt "run upload 2026-01"` | `s3a://data/nyc_raw/yellow_tripdata_2026-01.parquet` |
+| 3. Télécharger directement dans RustFS | `sbt "run direct 2026-01"` | `s3a://data/nyc_raw/yellow_tripdata_2026-01.parquet` |
+
+Plusieurs mois peuvent être passés d'un coup (`sbt "run direct 2026-01 2026-02"`).
+
+En mode `local`, le fichier est d'abord écrit sous un nom temporaire (`.part`) puis renommé une fois complet : un téléchargement interrompu n'est jamais pris pour un fichier valide, et un fichier déjà présent n'est pas retéléchargé.
+
+En mode `direct`, le flux HTTP est copié tel quel dans RustFS via le système de fichiers S3A de Spark, sans passer par le disque local. Le fichier n'est pas relu puis réécrit par Spark : le data lake garde le fichier publié par la TLC, à l'identique.
+
+Le connecteur S3A ne sait pas créer de bucket. Le programme crée donc le bucket `data` avec le SDK AWS s'il n'existe pas. Les fichiers bruts sont rangés dans le dossier `nyc_raw` de ce bucket, car un nom de bucket S3 ne peut pas contenir de `_`.
+
+Après chaque envoi, le fichier est relu depuis RustFS et son nombre de lignes affiché, pour vérifier qu'il est complet et lisible : 3 724 889 courses pour janvier 2026, 3 399 866 pour février 2026.
 
 ## Exercice 2 : nettoyage et ingestion
 
