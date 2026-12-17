@@ -2,11 +2,12 @@ import os
 
 import pandas as pd
 
-data_path = "s3://data/nyc_raw/yellow_tripdata_"
+# Parquet validé par la branche 1 de l'exercice 2
+data_path = "s3://data/nyc_clean/yellow_tripdata_"
 
 
 def load_trips(month: str) -> pd.DataFrame:
-    """Charge les courses d'un mois depuis RustFS.
+    """Charge les courses validées d'un mois depuis RustFS.
 
     Parameters
     ----------
@@ -16,7 +17,7 @@ def load_trips(month: str) -> pd.DataFrame:
     Returns
     -------
     pd.DataFrame
-        Les courses brutes du mois.
+        Les courses du mois qui respectent le dictionnaire TLC.
     """
     storage_options = {
         "endpoint_url": os.environ.get("S3_ENDPOINT", "http://localhost:9000"),
