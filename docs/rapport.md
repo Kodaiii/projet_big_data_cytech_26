@@ -114,4 +114,46 @@ Le tableau de bord compte 3 670 069 courses et non 3 670 075 : les 6 courses du 
 
 ## Exercice 5 : modèle de machine learning
 
-À compléter.
+Le modèle prédit le prix d'une course avant le départ. Il est écrit en Python dans `exo5_ml_prediction_service/` (projet uv) et découpé en quatre fichiers : `data.py` lit les courses dans RustFS avec pandas et s3fs, `features.py` nettoie et construit les variables, `train.py` entraîne et évalue, `predict.py` prédit de nouvelles courses.
+
+### La cible
+
+Nous prédisons `fare_amount`, le prix au compteur, et non `total_amount`. Le total ajoute le pourboire, qui dépend du client et n'est enregistré que pour les paiements par carte, et les péages, qui dépendent de l'itinéraire réellement pris. Aucun des deux n'est connu au moment de la prise en charge : ils ajouteraient du bruit sans rapport avec la course.
+
+### Les données et le nettoyage
+
+Le modèle lit le parquet validé par la branche 1 de l'exercice 2 (`s3a://data/nyc_clean`). Il s'entraîne sur janvier 2026 et se teste sur février 2026. Couper par mois plutôt qu'au hasard est plus proche de l'usage réel : prédire le futur à partir du passé.
+
+L'exercice 2 garde les courses conformes au dictionnaire de la TLC. Le modèle ajoute ses propres règles, propres au machine learning, séparées en deux fonctions :
+
+- `clean_training` ne sert qu'à l'entraînement : elle garde les prix strictement positifs et inférieurs à 136 $. À l'inférence, le prix n'existe pas encore.
+- `validate_inputs` sert à l'entraînement et à l'inférence : distance entre 0 et 29,4 miles, `RatecodeID` différent de 5 (tarif négocié) et de 99 (inconnu), `passenger_count` renseigné.
+
+Les deux bornes sont le 99,9e centile de janvier, figées dans le code. Le 99e centile (19,8 miles et 71,6 $) écartait 56 % des courses vers Newark et 67 % des courses vers Nassau et Westchester, qui sont longues mais réelles. La condition sur `passenger_count` écarte les 1 087 979 courses Flex Fare de janvier (`payment_type` 0) : leur prix est fixé à l'avance dans l'application, comme un tarif négocié, il n'y a donc rien à prédire. Le data warehouse les garde, car elles comptent pour l'analyse, mais pas pour ce modèle.
+
+Il reste 2 418 716 courses pour l'entraînement et 2 190 555 pour le test.
+
+### Les variables
+
+Nous n'avons gardé que des informations connues quand le passager monte : la distance (estimée par l'application avant le départ), le nombre de passagers, le `RatecodeID`, l'heure et le jour de la semaine de la prise en charge, la zone de départ et la zone d'arrivée (donnée par le passager). L'heure de dépose, le pourboire, les péages, les suppléments, le moyen de paiement et le total sont écartés : les utiliser serait une fuite de données.
+
+Les zones et le `RatecodeID` sont des catégories, pas des nombres : la zone 132 n'est pas « plus grande » que la zone 4. Le modèle accepte au plus 255 catégories par colonne, alors que les courses de janvier passent par 262 zones. Nous gardons les 254 zones les plus fréquentes et regroupons les autres sous `other`, ce qui concerne 6 départs et 26 arrivées. La liste est calculée sur l'entraînement et sauvegardée avec le modèle, pour que l'inférence utilise exactement les mêmes catégories.
+
+### Résultats
+
+| Modèle | RMSE sur février 2026 |
+|---|---|
+| Régression linéaire (distance, passagers, heure, jour) | 4,74 $ |
+| `HistGradientBoostingRegressor` (toutes les variables) | 2,94 $ |
+
+Le modèle est sous l'objectif de 10 de RMSE et fait 38 % d'erreur en moins que la régression linéaire, qui sert de point de comparaison. Le gradient boosting est le choix courant pour des données tabulaires ; celui de scikit-learn gère les catégories directement, sans ajouter de dépendance comme XGBoost.
+
+`predict.py` recharge le modèle et refuse une course qui ne passe pas `validate_inputs`, au lieu de l'ignorer. Sur une course de JFK vers Times Square au tarif aéroport, il prédit 70,44 $, pour un tarif fixe réel de 70 $ : le modèle a appris le forfait à partir du `RatecodeID`.
+
+### Qualité du code
+
+Les fonctions sont documentées au format NumpyDoc avec `pyment`, le code passe `flake8`, et 15 tests `pytest` vérifient les données d'entrée à l'entraînement (`clean_training`, `validate_inputs`) et à l'inférence (`validate_inputs`, `build_features`, refus d'une course invalide par `predict_fares`).
+
+### Limites
+
+Les courses de plus de 136 $ et les courses Flex Fare sont hors du périmètre du modèle, entraînement comme évaluation. Le modèle n'est entraîné que sur un mois : il ne voit ni l'effet des saisons ni celui des changements de tarif de la TLC.
