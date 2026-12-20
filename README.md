@@ -13,4 +13,4 @@ cd ../exo5_ml_prediction_service && uv run python -m exo5_ml_prediction_service.
 cd ../exo4_dashboard && uv run streamlit run app.py
 ```
 
-Les tables de l'exercice 3 sont créées par PostgreSQL au premier démarrage. Chaque dossier a son propre README avec le détail et le rapport est dans docs/rapport.md.
+Les tables de l'exercice 3 sont créées par PostgreSQL au premier démarrage. Pour lancer tout ça chaque mois automatiquement, voir exo6_orchestration (Airflow). Chaque dossier a son propre README avec le détail et le rapport est dans docs/rapport.md.
