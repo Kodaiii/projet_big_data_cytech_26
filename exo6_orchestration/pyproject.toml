@@ -1,0 +1,9 @@
+[project]
+name = "exo6-orchestration"
+version = "0.1.0"
+description = "Exercice 6 : orchestration mensuelle du pipeline avec Airflow"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "apache-airflow>=3.4.1",
+]
