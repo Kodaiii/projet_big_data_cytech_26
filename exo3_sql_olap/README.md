@@ -10,10 +10,11 @@ On utilise PostgreSQL, lancé par le `docker-compose.yml` (service `postgres`).
 ## Lancer
 
 ```bash
+cp .env.example .env   # depuis la racine, une seule fois
 docker compose up -d postgres
 ```
 
-Au premier démarrage, PostgreSQL exécute `creation.sql` puis `insertion.sql`. Pour tout recréer après une modification :
+Le mot de passe n'est pas écrit dans `docker-compose.yml`, il est lu dans le fichier `.env` (ignoré par git). Au premier démarrage, PostgreSQL exécute `creation.sql` puis `insertion.sql`. Pour tout recréer après une modification :
 
 ```bash
 docker compose rm -sf postgres
@@ -21,7 +22,7 @@ docker volume rm projet_big_data_cytech_26_postgres-data
 docker compose up -d postgres
 ```
 
-Connexion : base `nyc_taxi_dw`, utilisateur `postgres`, mot de passe `postgres`, port 5432. Si le port 5432 est déjà pris sur votre machine, mettez `POSTGRES_PORT=5433` dans un fichier `.env` à la racine.
+Connexion : base `nyc_taxi_dw`, utilisateur `postgres`, mot de passe celui du `.env`, port 5432. Si le port 5432 est déjà pris sur votre machine, mettez `POSTGRES_PORT=5433` dans le `.env`.
 
 ## Le modèle
 

@@ -5,6 +5,7 @@ Les fichiers mensuels de la TLC sont déposés dans un data lake RustFS, validé
 Il faut Docker, Java 17, sbt et uv. Depuis la racine du dépôt
 
 ```bash
+cp .env.example .env
 docker compose up -d
 cd exo1_data_retrieval && sbt "run direct 2026-01 2026-02"
 cd ../exo2_data_ingestion && sbt "run 2026-01 2026-02"

@@ -29,7 +29,7 @@ services:
     environment:
       - POSTGRES_DB=nyc_taxi_dw
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?copier .env.example en .env}  # jamais en clair dans le dépôt
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./exo3_sql_olap/creation.sql:/docker-entrypoint-initdb.d/01_creation.sql:ro
